@@ -36,3 +36,13 @@ foreach(testFile ${testFiles})
 
     add_dependencies(check "${testFilename}")
 endforeach()
+
+if (GUI)
+    add_executable(testuithememanager testuithememanager.cpp)
+    target_link_libraries(testuithememanager PRIVATE Qt::Network Qt::Test qbt_common_cfg qbt_gui)
+    add_test(NAME testuithememanager COMMAND testuithememanager)
+    set_tests_properties(testuithememanager PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+    )
+    add_dependencies(check testuithememanager)
+endif()

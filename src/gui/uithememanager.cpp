@@ -355,7 +355,11 @@ void UIThemeManager::applyPalette() const
         // For backward compatibility, the palette color overrides are read from the section of the "light mode" colors
         const QColor newColor = m_themeSource->getColor(colorDescriptor.id, ColorMode::Light);
         if (newColor.isValid())
+        {
             palette.setColor(colorDescriptor.colorGroup, colorDescriptor.colorRole, newColor);
+            if (colorDescriptor.colorGroup == QPalette::Normal)
+                palette.setColor(QPalette::Inactive, colorDescriptor.colorRole, newColor);
+        }
     }
 
     qApp->setPalette(palette);
