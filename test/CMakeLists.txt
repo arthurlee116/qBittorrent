@@ -27,6 +27,11 @@ set(testFiles
     testutilsversion.cpp
 )
 
+if (GUI)
+    list(APPEND testFiles testoptionsdialogui.cpp)
+    qt_wrap_ui(testOptionsDialogUIHeaders "../src/gui/optionsdialog.ui")
+endif()
+
 foreach(testFile ${testFiles})
     get_filename_component(testFilename "${testFile}" NAME_WLE)
 
@@ -36,3 +41,15 @@ foreach(testFile ${testFiles})
 
     add_dependencies(check "${testFilename}")
 endforeach()
+
+if (GUI)
+    target_sources(testoptionsdialogui PRIVATE ${testOptionsDialogUIHeaders})
+    target_include_directories(testoptionsdialogui PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
+    target_link_libraries(testoptionsdialogui PRIVATE qbt_gui)
+    if (WEBUI)
+        target_link_libraries(testoptionsdialogui PRIVATE qbt_webui)
+    endif()
+    set_tests_properties(testoptionsdialogui PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+    )
+endif()
