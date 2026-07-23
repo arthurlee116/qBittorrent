@@ -32,6 +32,12 @@
 
 class QLabel;
 class QPushButton;
+class QString;
+
+namespace StatusBarUtils
+{
+    void setSpeedButtonText(QPushButton *button, const QString &text);
+}
 
 namespace BitTorrent
 {

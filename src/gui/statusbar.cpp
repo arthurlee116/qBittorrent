@@ -28,6 +28,8 @@
 
 #include "statusbar.h"
 
+#include <algorithm>
+
 #include <QFrame>
 #include <QLabel>
 #include <QPushButton>
@@ -63,6 +65,12 @@ namespace
         button->setStyleSheet(u"text-align: left;"_s);
         return button;
     }
+}
+
+void StatusBarUtils::setSpeedButtonText(QPushButton *button, const QString &text)
+{
+    button->setText(text);
+    button->setMinimumWidth(std::max(button->minimumWidth(), button->sizeHint().width()));
 }
 
 StatusBar::StatusBar(QWidget *parent)
@@ -255,14 +263,14 @@ void StatusBar::updateSpeedLabels()
     if (dlSpeedLimit > 0)
         dlSpeedLbl += u" [" + Utils::Misc::friendlyUnit(dlSpeedLimit, true) + u']';
     dlSpeedLbl += u" (" + Utils::Misc::friendlyUnit(sessionStatus.totalPayloadDownload) + u')';
-    m_dlSpeedLbl->setText(dlSpeedLbl);
+    StatusBarUtils::setSpeedButtonText(m_dlSpeedLbl, dlSpeedLbl);
 
     QString upSpeedLbl = Utils::Misc::friendlyUnit(sessionStatus.payloadUploadRate, true);
     const int upSpeedLimit = BitTorrent::Session::instance()->uploadSpeedLimit();
     if (upSpeedLimit > 0)
         upSpeedLbl += u" [" + Utils::Misc::friendlyUnit(upSpeedLimit, true) + u']';
     upSpeedLbl += u" (" + Utils::Misc::friendlyUnit(sessionStatus.totalPayloadUpload) + u')';
-    m_upSpeedLbl->setText(upSpeedLbl);
+    StatusBarUtils::setSpeedButtonText(m_upSpeedLbl, upSpeedLbl);
 }
 
 void StatusBar::refresh()
