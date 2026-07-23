@@ -1,4 +1,4 @@
-find_package(Qt6 ${minQt6Version} REQUIRED COMPONENTS Widgets Svg)
+find_package(Qt6 ${minQt6Version} REQUIRED COMPONENTS Concurrent Widgets Svg)
 
 # CMAKE_AUTO_UI causes unnecessary rebuilds
 qt_wrap_ui(UI_HEADERS
@@ -58,6 +58,7 @@ add_library(qbt_gui STATIC
     filterpatternformat.h
     filterpatternformatmenu.h
     flowlayout.h
+    freediskspacemonitor.h
     fspathedit.h
     fspathedit_p.h
     guiaddtorrentmanager.h
@@ -166,6 +167,7 @@ add_library(qbt_gui STATIC
     executionlogwidget.cpp
     filterpatternformatmenu.cpp
     flowlayout.cpp
+    freediskspacemonitor.cpp
     fspathedit.cpp
     fspathedit_p.cpp
     guiaddtorrentmanager.cpp
@@ -266,6 +268,7 @@ target_include_directories(qbt_gui PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 target_link_libraries(qbt_gui
     PRIVATE
         qbt_base
+        Qt::Concurrent
     PUBLIC
         Qt::Gui Qt::Widgets
 )

@@ -36,6 +36,7 @@
 #include "base/path.h"
 #include "base/settingvalue.h"
 #include "filterpatternformat.h"
+#include "freediskspacemonitor.h"
 
 class LineEdit;
 
@@ -105,6 +106,8 @@ private:
     int m_downloadPathIndex = -1;
     bool m_useDownloadPath = false;
     LineEdit *m_filterLine = nullptr;
+    FreeDiskSpaceMonitor m_freeDiskSpaceMonitor;
+    qint64 m_freeDiskSpace = -1;
 
     std::shared_ptr<Context> m_currentContext;
 

@@ -64,7 +64,6 @@
 #include "base/settingsstorage.h"
 #include "base/torrentfileguard.h"
 #include "base/utils/compare.h"
-#include "base/utils/fs.h"
 #include "base/utils/misc.h"
 #include "base/utils/string.h"
 #include "filterpatternformatmenu.h"
@@ -94,22 +93,6 @@ namespace
                 return i;
         }
         return -1;
-    }
-
-    qint64 queryFreeDiskSpace(const Path &path)
-    {
-        const Path root = path.rootItem();
-        Path current = path;
-        qint64 freeSpace = Utils::Fs::freeDiskSpaceOnPath(current);
-
-        // for non-existent directories (which will be created on demand) `Utils::Fs::freeDiskSpaceOnPath`
-        // will return invalid value so instead query its parent/ancestor paths
-        while ((freeSpace < 0) && (current != root))
-        {
-            current = current.parentPath();
-            freeSpace = Utils::Fs::freeDiskSpaceOnPath(current);
-        }
-        return freeSpace;
     }
 
     void setPath(FileSystemPathComboEdit *fsPathEdit, const Path &newPath)
@@ -249,6 +232,12 @@ AddNewTorrentDialog::AddNewTorrentDialog(const BitTorrent::TorrentDescriptor &to
     connect(m_ui->buttonBox, &QDialogButtonBox::rejected, this, &QDialog::reject);
     connect(m_ui->buttonSave, &QPushButton::clicked, this, &AddNewTorrentDialog::saveTorrentFile);
     connect(m_ui->savePath, &FileSystemPathEdit::selectedPathChanged, this, &AddNewTorrentDialog::onSavePathChanged);
+    connect(&m_freeDiskSpaceMonitor, &FreeDiskSpaceMonitor::freeDiskSpaceUpdated, this
+            , [this](const Path &, const qint64 freeDiskSpace)
+    {
+        m_freeDiskSpace = freeDiskSpace;
+        updateDiskSpaceLabel();
+    });
     connect(m_ui->downloadPath, &FileSystemPathEdit::selectedPathChanged, this, &AddNewTorrentDialog::onDownloadPathChanged);
     connect(m_ui->groupBoxDownloadPath, &QGroupBox::toggled, this, &AddNewTorrentDialog::onUseDownloadPathChanged);
     connect(m_ui->comboTMM, &QComboBox::currentIndexChanged, this, &AddNewTorrentDialog::TMMChanged);
@@ -503,18 +492,20 @@ void AddNewTorrentDialog::updateDiskSpaceLabel()
         }
     }
 
-    const QString freeSpace = Utils::Misc::friendlyUnit(queryFreeDiskSpace(m_ui->savePath->selectedPath()));
+    const QString freeSpace = Utils::Misc::friendlyUnit(m_freeDiskSpace);
     const QString sizeString = tr("%1 (Free space on disk: %2)").arg(
         ((torrentSize > 0) ? Utils::Misc::friendlyUnit(torrentSize) : tr("Not available", "This size is unavailable."))
         , freeSpace);
     m_ui->labelSizeData->setText(sizeString);
 }
 
-void AddNewTorrentDialog::onSavePathChanged([[maybe_unused]] const Path &newPath)
+void AddNewTorrentDialog::onSavePathChanged(const Path &newPath)
 {
     // Remember index
     m_savePathIndex = m_ui->savePath->currentIndex();
+    m_freeDiskSpace = -1;
     updateDiskSpaceLabel();
+    m_freeDiskSpaceMonitor.setPath(newPath);
 }
 
 void AddNewTorrentDialog::onDownloadPathChanged([[maybe_unused]] const Path &newPath)
@@ -546,7 +537,7 @@ void AddNewTorrentDialog::categoryChanged([[maybe_unused]] const int index)
 
         m_ui->groupBoxDownloadPath->setChecked(!m_ui->downloadPath->selectedPath().isEmpty());
 
-        updateDiskSpaceLabel();
+        onSavePathChanged(savePath);
     }
 }
 
@@ -891,7 +882,7 @@ void AddNewTorrentDialog::TMMChanged(int index)
         m_ui->groupBoxDownloadPath->setChecked(!downloadPath.isEmpty());
     }
 
-    updateDiskSpaceLabel();
+    onSavePathChanged(m_ui->savePath->selectedPath());
 }
 
 AddNewTorrentDialog::TorrentContentAdaptor::TorrentContentAdaptor(const BitTorrent::TorrentInfo &torrentInfo

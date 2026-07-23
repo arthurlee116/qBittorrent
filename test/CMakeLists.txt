@@ -27,11 +27,20 @@ set(testFiles
     testutilsversion.cpp
 )
 
+if (GUI)
+    find_package(Qt6 REQUIRED COMPONENTS Concurrent)
+    list(APPEND testFiles testfreediskspacemonitor.cpp)
+endif()
+
 foreach(testFile ${testFiles})
     get_filename_component(testFilename "${testFile}" NAME_WLE)
 
     add_executable("${testFilename}" "${testFile}")
     target_link_libraries("${testFilename}" PRIVATE Qt::Test qbt_base)
+    if (testFilename STREQUAL "testfreediskspacemonitor")
+        target_sources("${testFilename}" PRIVATE ../src/gui/freediskspacemonitor.cpp)
+        target_link_libraries("${testFilename}" PRIVATE Qt::Concurrent)
+    endif()
     add_test(NAME "${testFilename}" COMMAND "${testFilename}")
 
     add_dependencies(check "${testFilename}")
