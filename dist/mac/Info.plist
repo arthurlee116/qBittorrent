@@ -73,9 +73,8 @@
 	<key>CFBundleName</key>
 	<string>qBittorrent</string>
 	<key>CFBundleIconFile</key>
-	<string>AppIcon</string>
-	<key>CFBundleIconName</key>
-	<string>AppIcon</string>
+	<string>${MACOSX_APP_ICON_FILE}</string>
+${MACOSX_APP_ICON_NAME}
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundlePackageType</key>

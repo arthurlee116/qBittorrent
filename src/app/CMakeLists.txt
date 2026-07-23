@@ -87,35 +87,64 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Darwin")
             PROPERTIES
                 MACOSX_PACKAGE_LOCATION Resources
     )
-    set(APP_ICON_SOURCE_DIR "${qBittorrent_SOURCE_DIR}/dist/mac/AppIcon.icon")
-    set(APP_ICON_BUILD_DIR "${CMAKE_CURRENT_BINARY_DIR}/AppIcon")
-    set(APP_ICON_RESOURCES
-        "${APP_ICON_BUILD_DIR}/AppIcon.icns"
-        "${APP_ICON_BUILD_DIR}/Assets.car"
-    )
-    file(GLOB_RECURSE APP_ICON_SOURCES CONFIGURE_DEPENDS "${APP_ICON_SOURCE_DIR}/*")
-    find_program(ACTOOL_EXECUTABLE actool REQUIRED)
-    set(APP_ICON_DEPLOYMENT_TARGET "${CMAKE_OSX_DEPLOYMENT_TARGET}")
-    if (NOT APP_ICON_DEPLOYMENT_TARGET)
-        string(REGEX MATCH "^[0-9]+\\.[0-9]+" APP_ICON_DEPLOYMENT_TARGET "${CMAKE_SYSTEM_VERSION}")
+    set(MACOSX_APP_ICON_FILE "qbittorrent_mac.icns")
+    find_program(ACTOOL_EXECUTABLE actool)
+    if (ACTOOL_EXECUTABLE)
+        execute_process(
+            COMMAND "${ACTOOL_EXECUTABLE}" --version
+            RESULT_VARIABLE ACTOOL_RESULT
+            OUTPUT_VARIABLE ACTOOL_VERSION_INFO
+            ERROR_QUIET
+        )
+        if (ACTOOL_RESULT STREQUAL "0")
+            string(REGEX MATCH
+                "<key>short-bundle-version</key>[^<]*<string>[0-9]+(\\.[0-9]+)*</string>"
+                ACTOOL_VERSION_ENTRY "${ACTOOL_VERSION_INFO}")
+            string(REGEX MATCH "[0-9]+(\\.[0-9]+)*" ACTOOL_VERSION "${ACTOOL_VERSION_ENTRY}")
+        endif()
     endif()
-    add_custom_command(
-        OUTPUT ${APP_ICON_RESOURCES}
-        BYPRODUCTS "${APP_ICON_BUILD_DIR}/Info.plist"
-        COMMAND ${CMAKE_COMMAND} -E make_directory "${APP_ICON_BUILD_DIR}"
-        COMMAND "${ACTOOL_EXECUTABLE}"
-            --compile "${APP_ICON_BUILD_DIR}"
-            --platform macosx
-            --minimum-deployment-target "${APP_ICON_DEPLOYMENT_TARGET}"
-            --target-device mac
-            --app-icon AppIcon
-            --standalone-icon-behavior all
-            --output-partial-info-plist "${APP_ICON_BUILD_DIR}/Info.plist"
-            "${APP_ICON_SOURCE_DIR}"
-        DEPENDS ${APP_ICON_SOURCES}
-        VERBATIM
-    )
-    set_source_files_properties(${APP_ICON_RESOURCES} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+
+    if (ACTOOL_VERSION VERSION_GREATER_EQUAL "26")
+        message(STATUS "macOS app icon: Icon Composer (actool ${ACTOOL_VERSION})")
+        set(MACOSX_APP_ICON_FILE "AppIcon")
+        set(MACOSX_APP_ICON_NAME
+            "	<key>CFBundleIconName</key>
+	<string>AppIcon</string>")
+        set(APP_ICON_SOURCE_DIR "${qBittorrent_SOURCE_DIR}/dist/mac/AppIcon.icon")
+        set(APP_ICON_BUILD_DIR "${CMAKE_CURRENT_BINARY_DIR}/AppIcon")
+        set(APP_ICON_RESOURCES
+            "${APP_ICON_BUILD_DIR}/AppIcon.icns"
+            "${APP_ICON_BUILD_DIR}/Assets.car"
+        )
+        file(GLOB_RECURSE APP_ICON_SOURCES CONFIGURE_DEPENDS "${APP_ICON_SOURCE_DIR}/*")
+        set(APP_ICON_DEPLOYMENT_TARGET "${CMAKE_OSX_DEPLOYMENT_TARGET}")
+        if (NOT APP_ICON_DEPLOYMENT_TARGET)
+            string(REGEX MATCH "^[0-9]+\\.[0-9]+" APP_ICON_DEPLOYMENT_TARGET "${CMAKE_SYSTEM_VERSION}")
+        endif()
+        add_custom_command(
+            OUTPUT ${APP_ICON_RESOURCES}
+            BYPRODUCTS "${APP_ICON_BUILD_DIR}/Info.plist"
+            COMMAND ${CMAKE_COMMAND} -E make_directory "${APP_ICON_BUILD_DIR}"
+            COMMAND "${ACTOOL_EXECUTABLE}"
+                --compile "${APP_ICON_BUILD_DIR}"
+                --platform macosx
+                --minimum-deployment-target "${APP_ICON_DEPLOYMENT_TARGET}"
+                --target-device mac
+                --app-icon AppIcon
+                --standalone-icon-behavior all
+                --output-partial-info-plist "${APP_ICON_BUILD_DIR}/Info.plist"
+                "${APP_ICON_SOURCE_DIR}"
+            DEPENDS ${APP_ICON_SOURCES}
+            VERBATIM
+        )
+        set_source_files_properties(${APP_ICON_RESOURCES} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+    elseif (ACTOOL_VERSION)
+        message(STATUS "macOS app icon: legacy (actool ${ACTOOL_VERSION} lacks Icon Composer support)")
+    elseif (ACTOOL_EXECUTABLE)
+        message(STATUS "macOS app icon: legacy (actool version/capability undetermined)")
+    else()
+        message(STATUS "macOS app icon: legacy (actool not found)")
+    endif()
     # Generate lproj folders for the translations
     foreach(TS_FILE IN LISTS QBT_TS_FILES)
         string(FIND "${TS_FILE}" "_" POS)
