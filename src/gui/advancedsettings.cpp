@@ -36,6 +36,11 @@
 #include <QLabel>
 #include <QNetworkInterface>
 
+#ifdef Q_OS_MACOS
+#include <QHBoxLayout>
+#include <QStyle>
+#endif
+
 #include <libtorrent/version.hpp>
 
 #include "base/bittorrent/session.h"
@@ -188,6 +193,22 @@ namespace
         ROW_COUNT
     };
 }
+
+#ifdef Q_OS_MACOS
+namespace AdvancedSettingsPrivate
+{
+    QWidget *createValueCell(QWidget *widget, const int scrollBarExtent)
+    {
+        auto *valueCell = new QWidget;
+        auto *layout = new QHBoxLayout(valueCell);
+        layout->setContentsMargins(scrollBarExtent, 0, scrollBarExtent, 0);
+        layout->setSpacing(0);
+        layout->addWidget(widget);
+
+        return valueCell;
+    }
+}
+#endif
 
 AdvancedSettings::AdvancedSettings(IGUIApplication *app, QWidget *parent)
     : GUIApplicationComponent(app, parent)
@@ -1037,7 +1058,12 @@ void AdvancedSettings::addRow(const int row, const QString &text, T *widget)
     label->setToolTip(widget->toolTip());
 
     setCellWidget(row, PROPERTY, label);
+#ifdef Q_OS_MACOS
+    const int scrollBarExtent = style()->pixelMetric(QStyle::PM_ScrollBarExtent);
+    setCellWidget(row, VALUE, AdvancedSettingsPrivate::createValueCell(widget, scrollBarExtent));
+#else
     setCellWidget(row, VALUE, widget);
+#endif
 
     if constexpr (std::is_same_v<T, QCheckBox>)
     {
