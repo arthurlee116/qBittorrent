@@ -134,8 +134,10 @@ jobs:
           cmake --build build
           cmake --build build --target check
           if [ "${{ matrix.qbt_gui }}" = "GUI=ON" ]; then
+            .github/workflows/helper/macos/verify_app_icon.sh build/qbittorrent.app
             build/qbittorrent.app/Contents/MacOS/qbittorrent -v
           else
+            .github/workflows/helper/macos/verify_app_icon.sh build/qbittorrent-nox.app
             build/qbittorrent-nox.app/Contents/MacOS/qbittorrent-nox -v
           fi
 

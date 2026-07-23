@@ -87,6 +87,35 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Darwin")
             PROPERTIES
                 MACOSX_PACKAGE_LOCATION Resources
     )
+    set(APP_ICON_SOURCE_DIR "${qBittorrent_SOURCE_DIR}/dist/mac/AppIcon.icon")
+    set(APP_ICON_BUILD_DIR "${CMAKE_CURRENT_BINARY_DIR}/AppIcon")
+    set(APP_ICON_RESOURCES
+        "${APP_ICON_BUILD_DIR}/AppIcon.icns"
+        "${APP_ICON_BUILD_DIR}/Assets.car"
+    )
+    file(GLOB_RECURSE APP_ICON_SOURCES CONFIGURE_DEPENDS "${APP_ICON_SOURCE_DIR}/*")
+    find_program(ACTOOL_EXECUTABLE actool REQUIRED)
+    set(APP_ICON_DEPLOYMENT_TARGET "${CMAKE_OSX_DEPLOYMENT_TARGET}")
+    if (NOT APP_ICON_DEPLOYMENT_TARGET)
+        string(REGEX MATCH "^[0-9]+\\.[0-9]+" APP_ICON_DEPLOYMENT_TARGET "${CMAKE_SYSTEM_VERSION}")
+    endif()
+    add_custom_command(
+        OUTPUT ${APP_ICON_RESOURCES}
+        BYPRODUCTS "${APP_ICON_BUILD_DIR}/Info.plist"
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${APP_ICON_BUILD_DIR}"
+        COMMAND "${ACTOOL_EXECUTABLE}"
+            --compile "${APP_ICON_BUILD_DIR}"
+            --platform macosx
+            --minimum-deployment-target "${APP_ICON_DEPLOYMENT_TARGET}"
+            --target-device mac
+            --app-icon AppIcon
+            --standalone-icon-behavior all
+            --output-partial-info-plist "${APP_ICON_BUILD_DIR}/Info.plist"
+            "${APP_ICON_SOURCE_DIR}"
+        DEPENDS ${APP_ICON_SOURCES}
+        VERBATIM
+    )
+    set_source_files_properties(${APP_ICON_RESOURCES} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
     # Generate lproj folders for the translations
     foreach(TS_FILE IN LISTS QBT_TS_FILES)
         string(FIND "${TS_FILE}" "_" POS)
@@ -115,6 +144,7 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Darwin")
         ${qBittorrent_SOURCE_DIR}/dist/mac/qBitTorrentDocument.icns
         ${qBittorrent_SOURCE_DIR}/dist/mac/qBitTorrentIncompleteData.icns
         ${qBittorrent_SOURCE_DIR}/dist/mac/qbittorrent_mac.icns
+        ${APP_ICON_RESOURCES}
     )
 elseif (CMAKE_SYSTEM_NAME STREQUAL "Windows")
     set_target_properties(qbt_app PROPERTIES WIN32_EXECUTABLE ON)
