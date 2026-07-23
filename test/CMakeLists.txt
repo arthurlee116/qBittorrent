@@ -36,3 +36,13 @@ foreach(testFile ${testFiles})
 
     add_dependencies(check "${testFilename}")
 endforeach()
+
+if (GUI AND (CMAKE_SYSTEM_NAME STREQUAL "Darwin"))
+    add_executable(testtorrentcreatordialog testtorrentcreatordialog.cpp)
+    target_link_libraries(testtorrentcreatordialog PRIVATE Qt::Test qbt_common_cfg qbt_gui)
+    if (WEBUI)
+        target_link_libraries(testtorrentcreatordialog PRIVATE qbt_webui)
+    endif()
+    add_test(NAME testtorrentcreatordialog COMMAND testtorrentcreatordialog)
+    add_dependencies(check testtorrentcreatordialog)
+endif()

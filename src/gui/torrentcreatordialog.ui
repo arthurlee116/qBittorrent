@@ -179,14 +179,14 @@
           </item>
           <item>
            <layout class="QHBoxLayout" name="pieceSizeLayout">
-            <item>
+            <item alignment="Qt::AlignmentFlag::AlignVCenter">
              <widget class="QLabel" name="txtPieceSize">
               <property name="text">
                <string>Piece size:</string>
               </property>
              </widget>
             </item>
-            <item>
+            <item alignment="Qt::AlignmentFlag::AlignVCenter">
              <widget class="QComboBox" name="comboPieceSize">
               <property name="currentIndex">
                <number>0</number>
@@ -196,14 +196,14 @@
               </property>
              </widget>
             </item>
-            <item>
+            <item alignment="Qt::AlignmentFlag::AlignVCenter">
              <widget class="QPushButton" name="buttonCalcTotalPieces">
               <property name="text">
                <string>Calculate number of pieces:</string>
               </property>
              </widget>
             </item>
-            <item>
+            <item alignment="Qt::AlignmentFlag::AlignVCenter">
              <widget class="QLabel" name="labelTotalPieces">
               <property name="text">
                <string notr="true">0</string>
