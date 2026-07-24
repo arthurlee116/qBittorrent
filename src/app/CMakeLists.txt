@@ -108,8 +108,8 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Darwin")
         message(STATUS "macOS app icon: Icon Composer (actool ${ACTOOL_VERSION})")
         set(MACOSX_APP_ICON_FILE "AppIcon")
         set(MACOSX_APP_ICON_NAME
-            "	<key>CFBundleIconName</key>
-	<string>AppIcon</string>")
+            "    <key>CFBundleIconName</key>
+    <string>AppIcon</string>")
         set(APP_ICON_SOURCE_DIR "${qBittorrent_SOURCE_DIR}/dist/mac/AppIcon.icon")
         set(APP_ICON_BUILD_DIR "${CMAKE_CURRENT_BINARY_DIR}/AppIcon")
         set(APP_ICON_RESOURCES
